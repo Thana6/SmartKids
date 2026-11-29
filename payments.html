@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fee Payments – Smart Kids (Admin)</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#490D59">
+<link rel="icon" href="SK-Logo.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --purple:#490D59; --red:#E8063C; --paper:#FBF7EF; --ink:#2b1630; --muted:#7a6c80;
+    --line:#e7dfe9; --ok:#1e8e3e; --err:#c62828; --warn:#8a6d00;
+  }
+  *{box-sizing:border-box;}
+  [hidden]{display:none !important;}
+  body{margin:0; font-family:'Jost',sans-serif; background:var(--paper); color:var(--ink); line-height:1.5;}
+  h1{font-family:'Fredoka',sans-serif; color:var(--purple); font-size:1.3rem; margin:0 0 4px;}
+  .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;}
+
+  header.top{background:var(--purple); color:#fff; padding:14px 16px;}
+  header.top .in{max-width:640px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  header.top .brand{display:flex; align-items:center; gap:10px; font-family:'Fredoka',sans-serif; font-weight:600; font-size:1.1rem;}
+  header.top img{height:36px; background:#fff; border-radius:8px; padding:2px;}
+  #userBox{display:flex; align-items:center; gap:10px; font-size:.85rem;}
+
+  main{max-width:640px; margin:0 auto; padding:20px 16px 60px;}
+  .card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px; margin-bottom:18px; box-shadow:0 2px 10px rgba(73,13,89,.05);}
+  .narrow{max-width:400px; margin:30px auto;}
+
+  label{display:block; font-size:.85rem; font-weight:600; margin:14px 0 6px; color:var(--purple);}
+  label.inline{display:flex; align-items:center; gap:8px; font-weight:500; color:var(--ink); margin:10px 0 0;}
+  input[type=text], input[type=password], input[type=number], select{
+    width:100%; padding:12px 13px; border:1.5px solid var(--line); border-radius:8px; font:inherit; font-size:1rem; background:#fff; color:var(--ink);
+  }
+  input:focus-visible, select:focus-visible, button:focus-visible{outline:3px solid #b98ad0; outline-offset:1px;}
+  input[type=checkbox]{width:18px; height:18px;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media (max-width:480px){ .row2{grid-template-columns:1fr;} }
+
+  .btn{display:inline-block; background:var(--red); color:#fff; border:0; padding:13px 26px; border-radius:30px; font:inherit; font-weight:600; font-size:1rem; cursor:pointer; margin-top:18px;}
+  .btn:hover{filter:brightness(1.08);}
+  .btn:disabled{opacity:.55; cursor:not-allowed;}
+  .btn.block{width:100%;}
+  .btn.ghost{background:transparent; color:var(--purple); border:1.5px solid var(--purple);}
+  .btn.small{padding:7px 16px; font-size:.85rem; margin:0;}
+  .btn.light{background:transparent; color:#fff; border:1.5px solid rgba(255,255,255,.6);}
+
+  .info{margin:10px 0 0; font-size:.88rem; color:var(--muted);}
+  .msg{margin:14px 0 0; padding:11px 13px; border-radius:8px; font-size:.9rem;}
+  .msg:empty{display:none;}
+  .msg.err{background:#fdecea; color:var(--err); border:1px solid #f3b8b4;}
+  .msg.ok{background:#e6f4ea; color:var(--ok); border:1px solid #b7e1c1;}
+  .msg.warn{background:#fff8e1; color:var(--warn); border:1px solid #ffe082;}
+  .linkbtn{background:none; border:0; color:var(--purple); text-decoration:underline; cursor:pointer; font:inherit; padding:0;}
+
+  /* ---------- bill dialog ---------- */
+  dialog{padding:0; border:0; border-radius:14px; width:min(96vw,440px); color:#000;}
+  dialog:modal{max-height:96dvh; overflow:auto; overscroll-behavior:contain;}
+  dialog::backdrop{background:rgba(30,10,40,.6); overflow:hidden; overscroll-behavior:contain;}
+  .dlg-actions{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:14px 18px 18px; border-top:1px solid var(--line); background:#faf7fb;}
+  .dlg-actions .paper{display:flex; align-items:center; gap:8px; font-size:.85rem; font-weight:600; color:var(--purple);}
+  .dlg-actions .paper select{width:auto; padding:7px 9px; font-size:.85rem;}
+  .dlg-actions .btns{display:flex; gap:8px;}
+  .dlg-actions form{margin:0;}
+  .dlg-actions .btn{margin:0; padding:10px 22px;}
+
+  /* ---------- receipt (screen + print) ---------- */
+  .receipt{font-family:Arial,Helvetica,sans-serif; color:#000; background:#fff; padding:18px 18px 14px; margin:0 auto; font-size:13px; line-height:1.35;}
+  .receipt .r-head{text-align:center; border-bottom:1px dashed #000; padding-bottom:8px;}
+  .receipt .r-logo{max-width:70%; height:auto; max-height:70px; display:block; margin:0 auto 6px;}
+  .receipt .r-org{font-weight:700; font-size:1.05em;}
+  .receipt .r-sm{font-size:.82em;}
+  .receipt .r-title{text-align:center; font-weight:700; letter-spacing:.12em; margin:9px 0 7px;}
+  .receipt .r-row{display:flex; justify-content:space-between; gap:10px; padding:2px 0;}
+  .receipt .r-row span{flex-shrink:0;}
+  .receipt .r-row b{text-align:right; word-break:break-word;}
+  .receipt .r-total{display:flex; justify-content:space-between; align-items:baseline; border-top:1px dashed #000; border-bottom:1px dashed #000; margin:8px 0; padding:6px 0; font-size:1.2em; font-weight:700;}
+  .receipt .r-foot{text-align:center; font-size:.9em;}
+  .receipt .r-foot small{display:block; margin-top:4px; font-size:.78em;}
+  .receipt.size-58{width:54mm; font-size:10.5px; padding:2mm;}
+  .receipt.size-80{width:76mm; font-size:12.5px; padding:2mm;}
+  .receipt.size-a5{width:128mm; max-width:100%; font-size:14px;}
+  .receipt.size-a4{width:170mm; max-width:100%; font-size:15px;}
+  @media (max-width:480px){ .receipt.size-a5, .receipt.size-a4{width:100%;} }
+
+  @media print{
+    html, body{background:#fff;}
+    body:has(dialog[open]) > *:not(dialog){display:none !important;}
+    dialog[open]{position:static; display:block; width:auto; max-width:none; max-height:none; height:auto; margin:0; padding:0; border:0; border-radius:0; overflow:visible; background:none;}
+    dialog::backdrop{display:none; background:none;}
+    .no-print{display:none !important;}
+    .receipt{box-shadow:none; margin:0 auto; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+    .receipt.size-58 .r-logo, .receipt.size-80 .r-logo{filter:grayscale(1) contrast(1.4);}
+  }
+</style>
+<style id="pageStyle"></style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <div class="brand"><img src="SK-Logo.svg" alt="">Fee Payments</div>
+    <div id="userBox" hidden>
+      <span id="userName"></span>
+      <button type="button" class="btn small light" id="logoutBtn">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ═══════ SIGN IN ═══════ -->
+  <section id="loginView" class="card narrow">
+    <form id="loginForm">
+      <h1>Admin Sign In</h1>
+      <p class="info">Smart Kids staff only.</p>
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" enterkeyhint="done" required>
+      <label class="inline"><input type="checkbox" id="showPw"> Show password</label>
+      <button type="submit" class="btn block" id="loginBtn">Sign In</button>
+      <p class="msg err" id="loginMsg" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- ═══════ PAYMENT ═══════ -->
+  <section id="appView" hidden>
+    <form id="payForm" class="card" novalidate>
+      <h1>New Payment</h1>
+      <p class="info" id="loadInfo"></p>
+
+      <label for="search">Search student</label>
+      <input id="search" type="text" placeholder="Type part of a name…" autocomplete="off" spellcheck="false">
+
+      <label for="student">Student name</label>
+      <select id="student"></select>
+      <p class="info" id="studentInfo"></p>
+
+      <div class="row2">
+        <div>
+          <label for="month">Month</label>
+          <select id="month" disabled></select>
+        </div>
+        <div>
+          <label for="amount">Amount (Rs.) – editable</label>
+          <input id="amount" type="number" inputmode="decimal" min="0" step="any" placeholder="0.00" disabled>
+        </div>
+      </div>
+      <p class="msg warn" id="paidWarn"></p>
+
+      <div class="row2">
+        <div>
+          <label for="method">Payment method</label>
+          <select id="method"><option>Cash</option><option>Bank Transfer</option><option>Online</option></select>
+        </div>
+        <div>
+          <label for="note">Note (optional)</label>
+          <input id="note" type="text" maxlength="200" autocomplete="off">
+        </div>
+      </div>
+
+      <button type="submit" class="btn block" id="payBtn" disabled>Payment</button>
+      <p class="msg" id="payMsg" role="alert"></p>
+    </form>
+    <p class="info"><button type="button" class="linkbtn" id="reloadBtn">Reload list from Google Sheet</button></p>
+  </section>
+
+</main>
+
+<!-- ═══════ BILL ═══════ -->
+<dialog id="billDlg" aria-labelledby="billTitle">
+  <h1 id="billTitle" class="sr-only">Payment receipt</h1>
+  <div class="receipt size-80" id="receipt">
+    <div class="r-head">
+      <img class="r-logo" id="rLogo" src="SK-Banner.svg" alt="Smart Kids – Little One, Big Dreams">
+      <div class="r-org">Smart Kids Daycare &amp; Montessori</div>
+      <div class="r-sm">No 61 A, Lake Road - 1, Batticaloa.<br>Tel: +94 77 5511 818<br>smartkids0025@gmail.com</div>
+    </div>
+    <div class="r-title">PAYMENT RECEIPT</div>
+    <div class="r-row"><span>Receipt No</span><b id="rNo"></b></div>
+    <div class="r-row"><span>Date</span><b id="rDate"></b></div>
+    <div class="r-row"><span>Student</span><b id="rStudent"></b></div>
+    <div class="r-row" id="rPkgRow"><span>Package</span><b id="rPkg"></b></div>
+    <div class="r-row"><span>Month</span><b id="rMonth"></b></div>
+    <div class="r-row"><span>Method</span><b id="rMethod"></b></div>
+    <div class="r-row" id="rNoteRow"><span>Note</span><b id="rNote"></b></div>
+    <div class="r-total"><span>Amount Paid</span><span id="rAmount"></span></div>
+    <div class="r-foot">Thank you!<br>Little One, Big Dreams.<small>Computer generated receipt – no signature required</small></div>
+  </div>
+  <div class="dlg-actions no-print">
+    <label class="paper" for="paperSize">Paper
+      <select id="paperSize">
+        <option value="80">Thermal 80 mm</option>
+        <option value="58">Thermal 58 mm</option>
+        <option value="a5">A5</option>
+        <option value="a4">A4</option>
+      </select>
+    </label>
+    <div class="btns">
+      <form method="dialog"><button class="btn ghost" value="close">Close</button></form>
+      <button type="button" class="btn" id="printBtn" autofocus>Print</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  // ▼▼▼ Paste the "Web app URL" from Google Apps Script here (see payments-backend/Code.gs) ▼▼▼
+  var API_URL = 'https://script.google.com/macros/s/AKfycbwSv9JKsp6vRgsQZaF59pU7kSLKaTGZb3oWsjIZqm24hVbByCDBjOvNvk16FkfIr1zC_A/exec';
+  // ▲▲▲
+
+  var state = { token: null, user: null, months: [], students: [], visible: [], sel: null };
+  var $ = function (id) { return document.getElementById(id); };
+
+  var MESSAGES = {
+    BAD_CREDENTIALS: 'Wrong username or password.',
+    LOCKED: 'Too many wrong attempts. Please wait 15 minutes and try again.',
+    NOT_CONFIGURED: 'Admin login is not set up yet. Add ADMIN_USER and ADMIN_PASS in the Apps Script project settings.',
+    STALE_DATA: 'The sheet changed since this list was loaded. Press "Reload list from Google Sheet" and try again.',
+    BAD_AMOUNT: 'Please enter a valid amount.',
+    BAD_MONTH: 'Unknown month. Reload the list and try again.',
+    BAD_ROW: 'Student row not found. Reload the list and try again.',
+    BAD_METHOD: 'Unknown payment method.',
+    SERVER_ERROR: 'The Google Sheet reported an error. Check the Apps Script logs.'
+  };
+
+  /* ---------- helpers ---------- */
+  function fmt(n) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function cleanName(s) { return String(s).replace(/^\s*\d+\s*[.)\-]\s*/, '').trim(); }
+  function setMsg(el, text, kind) { el.textContent = text || ''; el.className = 'msg ' + (kind || 'err'); }
+  function errText(code) { return MESSAGES[code] || ('Something went wrong (' + code + ').'); }
+
+  function api(action, data) {
+    if (!API_URL || API_URL.indexOf('PASTE_YOUR') === 0) {
+      return Promise.reject(new Error('This page is not connected yet: paste the Apps Script Web app URL into API_URL in payments.html.'));
+    }
+    var body = Object.assign({ action: action, token: state.token }, data || {});
+    return fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // keeps it a "simple" request (no CORS preflight)
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      if (!res.ok) throw new Error('Network error (' + res.status + ')');
+      return res.json();
+    });
+  }
+
+  /* ---------- views ---------- */
+  function showLogin(message) {
+    state.token = null;
+    try { sessionStorage.removeItem('sk_pay_token'); sessionStorage.removeItem('sk_pay_user'); } catch (e) {}
+    $('appView').hidden = true;
+    $('userBox').hidden = true;
+    $('loginView').hidden = false;
+    $('password').value = '';
+    setMsg($('loginMsg'), message || '', 'err');
+  }
+  function showApp() {
+    $('loginView').hidden = true;
+    $('appView').hidden = false;
+    $('userBox').hidden = false;
+    $('userName').textContent = state.user || '';
+  }
+
+  /* ---------- login ---------- */
+  $('showPw').addEventListener('change', function () { $('password').type = this.checked ? 'text' : 'password'; });
+
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = $('loginBtn');
+    btn.disabled = true; btn.textContent = 'Signing in…';
+    setMsg($('loginMsg'), '');
+    api('login', { username: $('username').value.trim(), password: $('password').value })
+      .then(function (r) {
+        if (!r.ok) { setMsg($('loginMsg'), errText(r.error), 'err'); return; }
+        state.token = r.token; state.user = r.user;
+        try { sessionStorage.setItem('sk_pay_token', r.token); sessionStorage.setItem('sk_pay_user', r.user); } catch (e) {}
+        $('password').value = '';
+        return loadStudents();
+      })
+      .catch(function (err) { setMsg($('loginMsg'), err.message, 'err'); })
+      .finally(function () { btn.disabled = false; btn.textContent = 'Sign In'; });
+  });
+
+  $('logoutBtn').addEventListener('click', function () {
+    api('logout').catch(function () {}).finally(function () { showLogin(''); });
+  });
+
+  /* ---------- load students ---------- */
+  function loadStudents() {
+    setMsg($('loadInfo'), 'Loading students from Google Sheet…', 'ok');
+    $('loadInfo').className = 'info';
+    return api('students').then(function (r) {
+      if (!r.ok) {
+        if (r.error === 'UNAUTHORIZED') { showLogin('Session expired. Please sign in again.'); return; }
+        showApp();
+        setMsg($('loadInfo'), errText(r.error), 'err');
+        return;
+      }
+      state.months = r.months;
+      state.students = r.students;
+      showApp();
+      $('loadInfo').className = 'info';
+      $('loadInfo').textContent = r.students.length + ' students loaded.';
+      $('search').value = '';
+      buildStudentList();
+      resetSelection();
+    });
+  }
+  $('reloadBtn').addEventListener('click', function () {
+    loadStudents().catch(function (err) { setMsg($('loadInfo'), err.message, 'err'); });
+  });
+
+  /* ---------- student / month / amount ---------- */
+  function buildStudentList() {
+    var q = $('search').value.trim().toLowerCase();
+    var keepRow = state.sel ? state.sel.row : null;
+    var sel = $('student');
+    sel.textContent = '';
+    var ph = document.createElement('option');
+    ph.value = ''; ph.textContent = '— Select student —';
+    sel.appendChild(ph);
+    state.visible = state.students.filter(function (s) { return !q || cleanName(s.name).toLowerCase().indexOf(q) >= 0; });
+    state.visible.forEach(function (s, i) {
+      var o = document.createElement('option');
+      o.value = String(i); o.textContent = cleanName(s.name);
+      if (keepRow === s.row) o.selected = true;
+      sel.appendChild(o);
+    });
+    if (q && state.visible.length === 1) { sel.value = '0'; onStudentChange(); }
+  }
+  $('search').addEventListener('input', buildStudentList);
+
+  function resetSelection() {
+    state.sel = null;
+    $('student').value = '';
+    onStudentChange();
+  }
+
+  function onStudentChange() {
+    var v = $('student').value;
+    state.sel = v === '' ? null : state.visible[Number(v)];
+    var month = $('month');
+    month.textContent = '';
+    setMsg($('paidWarn'), '', 'warn');
+    setMsg($('payMsg'), '');
+    if (!state.sel) {
+      month.disabled = true; $('amount').disabled = true; $('amount').value = ''; $('payBtn').disabled = true;
+      $('studentInfo').textContent = '';
+      return;
+    }
+    var s = state.sel;
+    var paidCount = s.paid.filter(function (p) { return p != null; }).length;
+    $('studentInfo').textContent = 'Package ' + (s.pkg || '—') + ' · Monthly fee Rs. ' + fmt(s.fee) + ' · Paid ' + paidCount + ' of ' + state.months.length + ' months';
+    var firstUnpaid = -1;
+    state.months.forEach(function (label, i) {
+      var o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = label + (s.paid[i] != null ? '  ✓ Rs. ' + fmt(s.paid[i]) : '');
+      month.appendChild(o);
+      if (firstUnpaid < 0 && s.paid[i] == null) firstUnpaid = i;
+    });
+    month.value = String(firstUnpaid >= 0 ? firstUnpaid : 0);
+    month.disabled = false; $('amount').disabled = false; $('payBtn').disabled = false;
+    onMonthChange();
+  }
+  $('student').addEventListener('change', onStudentChange);
+
+  function onMonthChange() {
+    var s = state.sel; if (!s) return;
+    var i = Number($('month').value);
+    var paid = s.paid[i];
+    if (paid != null) {
+      $('amount').value = paid;
+      setMsg($('paidWarn'), 'Already paid Rs. ' + fmt(paid) + ' for ' + state.months[i] + '. Saving again will replace it.', 'warn');
+      $('payBtn').textContent = 'Update Payment';
+    } else {
+      $('amount').value = s.fee > 0 ? s.fee : '';
+      setMsg($('paidWarn'), '', 'warn');
+      $('payBtn').textContent = 'Payment';
+    }
+  }
+  $('month').addEventListener('change', onMonthChange);
+
+  /* ---------- pay ---------- */
+  $('payForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var s = state.sel; if (!s) return;
+    var mi = Number($('month').value);
+    var amount = Number($('amount').value);
+    if (!(amount > 0)) { setMsg($('payMsg'), 'Please enter an amount greater than 0.', 'err'); $('amount').focus(); return; }
+
+    var overwrite = false;
+    if (s.paid[mi] != null) {
+      if (!confirm('Rs. ' + fmt(s.paid[mi]) + ' is already recorded for ' + state.months[mi] + '.\nReplace it with Rs. ' + fmt(amount) + '?')) return;
+      overwrite = true;
+    }
+    submitPayment(s, mi, amount, overwrite);
+  });
+
+  function submitPayment(s, mi, amount, overwrite) {
+    var btn = $('payBtn'), label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Saving to Google Sheet…';
+    setMsg($('payMsg'), '');
+    api('pay', {
+      row: s.row, studentName: s.name, month: state.months[mi], amount: amount,
+      method: $('method').value, note: $('note').value.trim(), overwrite: overwrite
+    }).then(function (r) {
+      if (!r.ok) {
+        if (r.error === 'UNAUTHORIZED') { showLogin('Session expired. Please sign in again.'); return; }
+        if (r.error === 'ALREADY_PAID') {
+          s.paid[mi] = r.existing; onStudentChangeKeep(mi);
+          if (confirm('Rs. ' + fmt(r.existing) + ' was just recorded for ' + state.months[mi] + '.\nReplace it with Rs. ' + fmt(amount) + '?')) {
+            return submitPayment(s, mi, amount, true);
+          }
+          return;
+        }
+        setMsg($('payMsg'), errText(r.error), 'err');
+        return;
+      }
+      s.paid[mi] = r.receipt.amount;
+      showBill(r.receipt);
+    }).catch(function (err) {
+      setMsg($('payMsg'), 'Could not reach the Google Sheet: ' + err.message + '. Check the connection – the payment may NOT have been saved, so check the sheet before trying again.', 'err');
+    }).finally(function () {
+      btn.disabled = !state.sel; btn.textContent = label;
+    });
+  }
+  function onStudentChangeKeep(mi) { onStudentChange(); $('month').value = String(mi); onMonthChange(); }
+
+  /* ---------- bill ---------- */
+  var dlg = $('billDlg');
+  var PAPER_CLASSES = ['size-58', 'size-80', 'size-a5', 'size-a4'];
+  var PAGE_CSS = {
+    '58': '@page{margin:0}',
+    '80': '@page{margin:0}',
+    'a5': '@page{size:A5;margin:10mm}',
+    'a4': '@page{size:A4;margin:15mm}'
+  };
+
+  function applyPaper(v) {
+    var r = $('receipt');
+    PAPER_CLASSES.forEach(function (c) { r.classList.remove(c); });
+    r.classList.add('size-' + v);
+    $('pageStyle').textContent = PAGE_CSS[v] || '';
+    $('paperSize').value = v;
+  }
+  var savedPaper = '80';
+  try { savedPaper = localStorage.getItem('sk_pay_paper') || '80'; } catch (e) {}
+  if (!PAGE_CSS[savedPaper]) savedPaper = '80';
+  applyPaper(savedPaper);
+  $('paperSize').addEventListener('change', function () {
+    applyPaper(this.value);
+    try { localStorage.setItem('sk_pay_paper', this.value); } catch (e) {}
+  });
+
+  function showBill(r) {
+    $('rNo').textContent = r.receiptNo;
+    $('rDate').textContent = r.dateTime;
+    $('rStudent').textContent = cleanName(r.student);
+    $('rPkg').textContent = r.pkg;
+    $('rPkgRow').hidden = !r.pkg;
+    $('rMonth').textContent = r.month;
+    $('rMethod').textContent = r.method;
+    $('rNote').textContent = r.note;
+    $('rNoteRow').hidden = !r.note;
+    $('rAmount').textContent = 'Rs. ' + fmt(r.amount);
+    lastSaved = 'Saved to Google Sheet – receipt ' + r.receiptNo + ' (' + cleanName(r.student) + ', ' + r.month + ', Rs. ' + fmt(r.amount) + ').';
+    setMsg($('payMsg'), lastSaved, 'ok');
+    dlg.showModal();
+  }
+  var lastSaved = '';
+
+  $('printBtn').addEventListener('click', function () {
+    var img = $('rLogo');
+    var ready = img.complete ? Promise.resolve() : new Promise(function (res) { img.addEventListener('load', res, { once: true }); img.addEventListener('error', res, { once: true }); });
+    ready.then(function () { window.print(); });
+  });
+
+  dlg.addEventListener('close', function () {
+    dlg.returnValue = '';
+    $('note').value = '';
+    $('search').value = '';
+    buildStudentList();
+    resetSelection();
+    setMsg($('payMsg'), lastSaved, 'ok');
+    $('search').focus();
+  });
+
+  /* ---------- start ---------- */
+  var savedToken = null;
+  try { savedToken = sessionStorage.getItem('sk_pay_token'); state.user = sessionStorage.getItem('sk_pay_user'); } catch (e) {}
+  if (savedToken) {
+    state.token = savedToken;
+    loadStudents().catch(function () { showLogin(''); });
+  }
+})();
+</script>
+</body>
+</html>
